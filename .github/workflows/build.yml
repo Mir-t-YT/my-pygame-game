@@ -19,18 +19,17 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install Buildozer dependencies
+      - name: Install system dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            python3-pip python3-setuptools git \
-            openjdk-17-jdk \
-            autoconf libtool pkg-config \
-            zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 \
-            cmake libffi-dev libssl-dev
+            build-essential git zip unzip openjdk-17-jdk \
+            autoconf libtool pkg-config cmake \
+            zlib1g-dev libncurses-dev libffi-dev libssl-dev \
+            ccache
 
       - name: Install Buildozer
-        run: pip install buildozer
+        run: pip install buildozer cython==0.29.36
 
       - name: Build APK
         run: buildozer -v android debug
