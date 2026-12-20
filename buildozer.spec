@@ -1,12 +1,18 @@
 [app]
-title = My Pygame Game
-package.name = mypygamegame
-package.domain = org.test
+title = My Game
+package.name = mygame
+package.domain = org.mirtyt
 source.dir = .
-source.include_exts = py,png,jpg,ogg,wav,ttf,mp3
+source.include_exts = py,png,jpg,kv,atlas,wav,mp3,ogg
 version = 0.1
-requirements = python3,pygame
-orientation = portrait
+requirements = python3==3.11.15,hostpython3==3.11.15,cython==0.29.36,pygame
+orientation = landscape
+fullscreen = 1
+android.accept_sdk_license = True
+android.api = 34
+android.minapi = 24
+android.archs = arm64-v8a
+
 
 [android]
 android.api = 31
