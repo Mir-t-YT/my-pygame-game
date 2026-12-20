@@ -8,17 +8,16 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # ВАЖНО: Используем 22.04, так как в 24.04 нет пакета libtinfo5
+    runs-on: ubuntu-22.04
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # КРИТИЧЕСКИ ВАЖНО: Удаляем старый кэш, где лежит ссылка на битую версию build-tools
+      # Удаляем кэш, чтобы не было ошибок со старыми build-tools
       - name: Delete Buildozer Cache
-        run: |
-          echo "Removing old Buildozer cache to force re-download of correct SDK..."
-          rm -rf ~/.buildozer
+        run: rm -rf ~/.buildozer
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -28,21 +27,23 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
+          # В Ubuntu 22.04 libtinfo5 существует, поэтому эта команда сработает
           sudo apt-get install -y openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5
           pip install --upgrade pip
           pip install buildozer
 
       - name: Build APK
         run: buildozer -v android debug
-        env:
-          # Указываем переменные окружения, чтобы buildozer знал, где искать SDK/NDK
-          ANDROID_HOME: /home/runner/.buildozer/android/платформа/android-sdk
-          ANDROID_NDK_HOME: /home/runner/.buildozer/android/платформа/android-ndk
+
+      # Отладочный шаг: покажет, где лежит APK
+      - name: Debug: Find APK
+        run: find . -name "*.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: my-pygame-game-apk
-          # Ищем APK рекурсивно в любой папке bin. Это надежнее, чем жесткий путь.
-          path: '**/bin/*.apk'
+          # Ищем любой apk файл в любой папке
+          path: '**/*.apk'
+
