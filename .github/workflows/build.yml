@@ -2,45 +2,47 @@ name: Build APK
 
 on:
   push:
-    branches:
-      - main
-  workflow_dispatch:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
+
+      # КРИТИЧЕСКИ ВАЖНО: Удаляем старый кэш, где лежит ссылка на битую версию build-tools
+      - name: Delete Buildozer Cache
+        run: |
+          echo "Removing old Buildozer cache to force re-download of correct SDK..."
+          rm -rf ~/.buildozer
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install system dependencies
+      - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            build-essential git zip unzip openjdk-17-jdk \
-            autoconf libtool pkg-config cmake \
-            zlib1g-dev libncurses-dev libffi-dev libssl-dev \
-            libgl1-mesa-dev swig ccache
-
-      - name: Add user bin to PATH
-        run: echo "$HOME/.local/bin" >> $GITHUB_PATH
-
-      - name: Install Buildozer
-        run: pip install --user buildozer cython==0.29.36
+          sudo apt-get install -y openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5
+          pip install --upgrade pip
+          pip install buildozer
 
       - name: Build APK
         run: buildozer -v android debug
+        env:
+          # Указываем переменные окружения, чтобы buildozer знал, где искать SDK/NDK
+          ANDROID_HOME: /home/runner/.buildozer/android/платформа/android-sdk
+          ANDROID_NDK_HOME: /home/runner/.buildozer/android/платформа/android-ndk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: my-pygame-game-apk
-          path: bin/*.apk
-
+          # Ищем APK рекурсивно в любой папке bin. Это надежнее, чем жесткий путь.
+          path: '**/bin/*.apk'
