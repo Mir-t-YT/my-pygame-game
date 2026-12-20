@@ -26,17 +26,20 @@ jobs:
             build-essential git zip unzip openjdk-17-jdk \
             autoconf libtool pkg-config cmake \
             zlib1g-dev libncurses-dev libffi-dev libssl-dev \
-            ccache
+            libgl1-mesa-dev swig ccache
+
+      - name: Add user bin to PATH
+        run: echo "$HOME/.local/bin" >> $GITHUB_PATH
 
       - name: Install Buildozer
-        run: pip install buildozer cython==0.29.36
+        run: pip install --user buildozer cython==0.29.36
 
       - name: Build APK
-       buildozer -v android debug log_level=2
-        working-directory: .
+        run: buildozer -v android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: my-pygame-game-apk
           path: bin/*.apk
