@@ -32,7 +32,7 @@ jobs:
         run: pip install buildozer cython==0.29.36
 
       - name: Build APK
-        run: buildozer -v android debug
+       buildozer -v android debug log_level=2
         working-directory: .
 
       - name: Upload APK
